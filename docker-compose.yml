@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  # Message Broker Service
+  broker:
+    build:
+      context: .
+      dockerfile: broker/Dockerfile
+    container_name: message-broker
+    ports:
+      - "8081:8081"
+    networks:
+      - broker-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8081/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Producer Terminal Application
+  producer:
+    build:
+      context: .
+      dockerfile: producer/Dockerfile
+    container_name: message-producer
+    environment:
+      - BROKER_URL=http://broker:8081
+    networks:
+      - broker-network
+    depends_on:
+      broker:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+    profiles:
+      - producer
+
+  # Consumer Terminal Application
+  consumer:
+    build:
+      context: .
+      dockerfile: consumer/Dockerfile
+    container_name: message-consumer
+    environment:
+      - BROKER_URL=http://broker:8081
+    networks:
+      - broker-network
+    depends_on:
+      broker:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+    profiles:
+      - consumer
+
+  # Producer Demo
+  producer-demo:
+    build:
+      context: .
+      dockerfile: producer/Dockerfile
+    container_name: producer-demo
+    environment:
+      - BROKER_URL=http://broker:8081
+    networks:
+      - broker-network
+    depends_on:
+      broker:
+        condition: service_healthy
+    profiles:
+      - demo
+    command: ["go", "run", "./producer/main.go"]
+
+  # Consumer Demo
+  consumer-demo:
+    build:
+      context: .
+      dockerfile: consumer/Dockerfile
+    container_name: consumer-demo
+    environment:
+      - BROKER_URL=http://broker:8081
+    networks:
+      - broker-network
+    depends_on:
+      broker:
+        condition: service_healthy
+    profiles:
+      - demo
+    command: ["go", "run", "./consumer/main.go"]
+
+networks:
+  broker-network:
+    driver: bridge
