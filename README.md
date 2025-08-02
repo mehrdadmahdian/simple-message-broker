@@ -53,28 +53,43 @@ go run consumer/main.go
 
 ### Native Go (Local Development)
 
+With the new **multi-module structure**, each app has its own `go.mod`:
+
+```
+broker-test/
+├── broker/
+│   ├── go.mod ← Independent module
+│   └── main.go
+├── producer/
+│   ├── go.mod ← Independent module  
+│   └── main.go
+└── consumer/
+    ├── go.mod ← Independent module
+    └── main.go
+```
+
 1. **Start the broker:**
    ```bash
-   go run broker/main.go
+   cd broker && go run main.go
    ```
    The broker will start on port 8081.
 
 2. **Publish messages (in another terminal):**
    ```bash
    # Single message
-   go run producer/main.go news "Hello World"
+   cd producer && go run main.go news "Hello World"
    
    # Or run demo mode
-   go run producer/main.go
+   cd producer && go run main.go
    ```
 
 3. **Consume messages (in another terminal):**
    ```bash
    # Consume from specific topic
-   go run consumer/main.go news
+   cd consumer && go run main.go news
    
    # Or consume from all topics
-   go run consumer/main.go
+   cd consumer && go run main.go
    ```
 
 ### Docker (Production/Demo)
@@ -156,6 +171,7 @@ Producer → HTTP → Broker → HTTP → Consumer
 
 ## Features
 
+- ✅ **Multi-module architecture** - Each app is an independent Go module
 - ✅ Topic-based messaging
 - ✅ Multiple producers and consumers
 - ✅ Thread-safe operations
@@ -163,6 +179,16 @@ Producer → HTTP → Broker → HTTP → Consumer
 - ✅ REST API interface
 - ✅ Health monitoring
 - ✅ Configurable broker address
+- ✅ **Docker Compose** setup with terminal applications
+- ✅ Beautiful formatted output with emojis and timestamps
+
+## Architecture Benefits
+
+### Multi-Module Structure
+- **Independent deployment**: Each service can be built/deployed separately
+- **Isolated dependencies**: Each app manages its own dependencies
+- **Better separation of concerns**: Clear module boundaries
+- **Microservice-ready**: Each module can become a separate microservice
 
 ## Limitations
 

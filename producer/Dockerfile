@@ -1,10 +1,8 @@
 FROM golang:1.21-alpine
 
 WORKDIR /app
-COPY go.mod ./
+COPY go.mod main.go ./
 RUN go mod download
 
-COPY producer/ ./producer/
-
 # Build and run directly
-CMD ["go", "run", "./producer/main.go"]
+CMD ["go", "run", "./main.go"]

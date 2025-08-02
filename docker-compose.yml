@@ -1,11 +1,9 @@
-version: '3.8'
-
 services:
   # Message Broker Service
   broker:
     build:
-      context: .
-      dockerfile: broker/Dockerfile
+      context: ./broker
+      dockerfile: Dockerfile
     container_name: message-broker
     ports:
       - "8081:8081"
@@ -21,7 +19,7 @@ services:
   # Producer Terminal Application
   producer:
     build:
-      context: .
+      context: ./producer
       dockerfile: producer/Dockerfile
     container_name: message-producer
     environment:
@@ -39,7 +37,7 @@ services:
   # Consumer Terminal Application
   consumer:
     build:
-      context: .
+      context: ./consumer
       dockerfile: consumer/Dockerfile
     container_name: message-consumer
     environment:
@@ -53,40 +51,6 @@ services:
     tty: true
     profiles:
       - consumer
-
-  # Producer Demo
-  producer-demo:
-    build:
-      context: .
-      dockerfile: producer/Dockerfile
-    container_name: producer-demo
-    environment:
-      - BROKER_URL=http://broker:8081
-    networks:
-      - broker-network
-    depends_on:
-      broker:
-        condition: service_healthy
-    profiles:
-      - demo
-    command: ["go", "run", "./producer/main.go"]
-
-  # Consumer Demo
-  consumer-demo:
-    build:
-      context: .
-      dockerfile: consumer/Dockerfile
-    container_name: consumer-demo
-    environment:
-      - BROKER_URL=http://broker:8081
-    networks:
-      - broker-network
-    depends_on:
-      broker:
-        condition: service_healthy
-    profiles:
-      - demo
-    command: ["go", "run", "./consumer/main.go"]
 
 networks:
   broker-network:

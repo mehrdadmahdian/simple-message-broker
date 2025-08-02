@@ -1,11 +1,10 @@
 FROM golang:1.21-alpine AS builder
 
 WORKDIR /app
-COPY go.mod ./
+COPY go.mod main.go ./
 RUN go mod download
 
-COPY broker/ ./broker/
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o /app/broker-bin ./broker/main.go
+RUN CGO_ENABLED=0 GOOS=linux go build -o /app/broker-bin ./main.go
 
 FROM alpine:latest
 RUN apk --no-cache add ca-certificates wget
