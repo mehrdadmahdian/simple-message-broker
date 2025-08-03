@@ -10,9 +10,8 @@ FROM alpine:latest
 RUN apk --no-cache add ca-certificates wget
 WORKDIR /root/
 
-COPY --from=builder /app/broker-bin ./broker
-RUN chmod +x ./broker
+RUN chmod +x /app/broker-bin
 
 EXPOSE 8081
 
-CMD ["./broker"]
+CMD ["./broker-bin"]

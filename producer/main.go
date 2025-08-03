@@ -1,12 +1,14 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -110,15 +112,73 @@ func main() {
 		{"logs", "Application started successfully"},
 	}
 
-	fmt.Println("Publishing example messages...")
-	for i, example := range examples {
-		fmt.Printf("Publishing message %d/%d...\n", i+1, len(examples))
-		if err := producer.PublishMessage(example.topic, example.message); err != nil {
-			log.Printf("Error publishing message: %v", err)
+	// Check if we should run in demo mode or interactive mode
+	if os.Getenv("PRODUCER_MODE") == "demo" {
+		fmt.Println("Running in DEMO mode - publishing example messages...")
+		for i, example := range examples {
+			fmt.Printf("Publishing message %d/%d...\n", i+1, len(examples))
+			if err := producer.PublishMessage(example.topic, example.message); err != nil {
+				log.Printf("Error publishing message: %v", err)
+			}
+			time.Sleep(1 * time.Second) // Delay between messages
 		}
-		time.Sleep(1 * time.Second) // Delay between messages
+		fmt.Println("\nExample messages published!")
+		return
 	}
 
-	fmt.Println("\nExample messages published!")
-	fmt.Println("You can now run the consumer to see these messages.")
+	// Interactive mode - keep running and accept input
+	fmt.Println("🚀 INTERACTIVE MODE")
+	fmt.Println("Commands:")
+	fmt.Println("  <topic> <message>  - Send message to topic")
+	fmt.Println("  demo              - Send demo messages")
+	fmt.Println("  quit              - Exit")
+	fmt.Println()
+
+	scanner := bufio.NewScanner(os.Stdin)
+	for {
+		fmt.Print("producer> ")
+		if !scanner.Scan() {
+			break
+		}
+
+		input := strings.TrimSpace(scanner.Text())
+		if input == "" {
+			continue
+		}
+
+		if input == "quit" || input == "exit" {
+			fmt.Println("Goodbye! 👋")
+			break
+		}
+
+		if input == "demo" {
+			fmt.Println("Publishing demo messages...")
+			for i, example := range examples {
+				fmt.Printf("📤 [%d/%d] %s: %s\n", i+1, len(examples), example.topic, example.message)
+				if err := producer.PublishMessage(example.topic, example.message); err != nil {
+					log.Printf("❌ Error: %v", err)
+				}
+				time.Sleep(500 * time.Millisecond)
+			}
+			fmt.Println("✅ Demo messages sent!")
+			continue
+		}
+
+		// Parse topic and message
+		parts := strings.SplitN(input, " ", 2)
+		if len(parts) < 2 {
+			fmt.Println("❌ Usage: <topic> <message>")
+			continue
+		}
+
+		topic := parts[0]
+		message := parts[1]
+
+		fmt.Printf("📤 Sending to '%s': %s\n", topic, message)
+		if err := producer.PublishMessage(topic, message); err != nil {
+			log.Printf("❌ Error: %v", err)
+		} else {
+			fmt.Println("✅ Message sent!")
+		}
+	}
 }

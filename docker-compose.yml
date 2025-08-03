@@ -16,11 +16,11 @@ services:
       retries: 3
       start_period: 10s
 
-  # Producer Terminal Application
+  # Producer Terminal Application (Interactive Mode - STAYS RUNNING)
   producer:
     build:
       context: ./producer
-      dockerfile: producer/Dockerfile
+      dockerfile: Dockerfile
     container_name: message-producer
     environment:
       - BROKER_URL=http://broker:8081
@@ -31,14 +31,29 @@ services:
         condition: service_healthy
     stdin_open: true
     tty: true
+
+  # Producer Demo Mode (Run once and exit)
+  producer-demo:
+    build:
+      context: ./producer
+      dockerfile: Dockerfile
+    container_name: producer-demo
+    environment:
+      - BROKER_URL=http://broker:8081
+      - PRODUCER_MODE=demo
+    networks:
+      - broker-network
+    depends_on:
+      broker:
+        condition: service_healthy
     profiles:
-      - producer
+      - demo
 
   # Consumer Terminal Application
   consumer:
     build:
       context: ./consumer
-      dockerfile: consumer/Dockerfile
+      dockerfile: Dockerfile
     container_name: message-consumer
     environment:
       - BROKER_URL=http://broker:8081
@@ -49,9 +64,7 @@ services:
         condition: service_healthy
     stdin_open: true
     tty: true
-    profiles:
-      - consumer
-
+    
 networks:
   broker-network:
     driver: bridge
